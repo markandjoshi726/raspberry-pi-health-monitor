@@ -1,9 +1,24 @@
-# Raspberry Pi Health Monitoring Project with Honeywell SPI and Blynk
+# Raspberry Pi sensor monitoring with Blynk
 
-Python 3 project for Raspberry Pi 3B+. Based on your report and uploaded MAX30100 files. This is a revised implementation, not a claim
-about which hardware or cloud service was used in the original project.
+This Python 3 implementation samples optical, pressure, sound and vibration sensors on a Raspberry Pi 3B+. It separates acquisition from cloud publishing so a Blynk timeout does not block local sampling.
 
-## What works in this implementation
+This is a revised implementation of our university project. The [original coursework archive](https://github.com/markandjoshi726/Health-monitoring-system-using-raspberry-pi) preserves earlier sensor experiments. The SPI pressure sensor and Blynk configuration here describe the revised design.
+
+## Run the desktop tests
+
+From the repository root, use a Python virtual environment with no Pi or cloud credentials required.
+
+```bash
+python3 -m venv .venv-test
+source .venv-test/bin/activate
+python -m pip install "numpy>=1.24,<3" "scipy>=1.10,<2" "requests>=2.31,<3"
+python -m unittest -v test_project
+deactivate
+```
+
+The seven tests exercise signal processing, pressure decoding, register access and network failures with synthetic inputs and mocks. To collect live data, follow the wiring and Raspberry Pi setup below.
+
+## Sensor inputs and outputs
 
 - MAX30100: continuous I2C red/IR acquisition and experimental pulse estimation.
 - Honeywell HSCDANN600MGSA3: SPI gauge pressure converted to cuff pressure in mmHg.
@@ -27,10 +42,7 @@ also need comparison against a reference and can be wrong with motion or poor co
 - `processing.py`: waveform filtering, pulse estimation, optional calibrated SpO2.
 - `config.json`: BCM pins, sensor range and processing settings.
 - `requirements.txt`: Python dependencies.
-- `tests/test_project.py`: desktop tests; no Raspberry Pi required.
-
-Your original files are left unchanged. The uploaded `rpi.zip` contains a visual
-project stub, rather than a functioning complete monitoring application.
+- `test_project.py`: desktop tests; no Raspberry Pi required.
 
 ## Wiring
 
@@ -73,7 +85,7 @@ required by your comparator output. Leave analog AO outputs unconnected.
 1. Connect the Pi to Wi-Fi using the desktop network menu or `sudo nmtui`.
    Wi-Fi credentials belong in Raspberry Pi OS, not in this Python script.
 2. Run `sudo raspi-config`, enable I2C and SPI in Interface Options, then reboot.
-3. In the extracted project directory, run:
+3. From the repository root, run:
 
 ```bash
 sudo apt update
@@ -175,7 +187,7 @@ finds IR peaks and calculates `60 / median(peak-to-peak interval in seconds)`.
 Expect roughly 8 to 12 seconds to warm up with a stationary finger. Thresholds
 in config are starting points, not calibrated finger-detection specifications.
 
-The original test's `IR / 100` and `red / 100` cannot produce bpm and SpO2.
+The earlier demo's `IR / 100` and `red / 100` cannot produce bpm and SpO2.
 The original driver also passed literal `1600` into an 8-bit configuration
 register and did not apply its sample-rate argument. This version uses explicit
 register codes and checks the device ID.
@@ -202,13 +214,12 @@ module potentiometers and active-high configuration while testing.
 ## Verification and remaining work
 
 ```bash
-python -m unittest discover -s tests -v
+python -m unittest -v test_project
 ```
 
 Automated checks cover pressure scaling/status rejection, MAX30100 register
 configuration and FIFO handling, synthetic pulse recovery, flat-signal rejection,
-and mocked Blynk behavior. No real Pi, sensor, Wi-Fi connection or Blynk account
-was available during generation. Bench-check wiring, voltage levels, signal
+and mocked Blynk behavior. These checks do not establish hardware or cloud performance. Bench-check wiring, voltage levels, signal
 polarity, pressure against a reference and pulse against a reference before
 interpreting measurements. Actual systolic/diastolic measurement and clinically
 validated SpO2 are outside the implemented functionality.
