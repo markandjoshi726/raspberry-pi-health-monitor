@@ -8,6 +8,10 @@ This Python 3 implementation samples optical, pressure, sound and vibration sens
 
 The offline demo passes generated optical waveforms through the same filter and peak detector used on the Pi. It also decodes a simulated pressure frame. No GPIO access, patient data or network requests are involved.
 
+![Synthetic red and infrared traces with a pulse estimate for aligned signals and no estimate for flat or inverted signals](demo.svg)
+
+The red and infrared curves show deviations from each channel’s baseline. The flat traces overlap. A 1.2 Hz input corresponds to 72 cycles per minute. Sampling peak intervals at 100 Hz gives a median of 83 samples here, or 72.3 bpm.
+
 | Demo input | Expected processing result |
 |---|---|
 | Four seconds of optical data | Warming up |
@@ -28,6 +32,9 @@ source .venv-test/bin/activate
 python -m pip install "numpy>=1.24,<3" "scipy>=1.10,<2" "requests>=2.31,<3"
 python demo.py
 python -m unittest discover -v
+# Optional: regenerate the figure from the same synthetic signals
+python -m pip install "matplotlib>=3.7,<4"
+python plot_demo.py
 deactivate
 ```
 
