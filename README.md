@@ -2,9 +2,23 @@
 
 This Python 3 implementation samples optical, pressure, sound and vibration sensors on a Raspberry Pi 3B+. It separates acquisition from cloud publishing so a Blynk timeout does not block local sampling.
 
-This is a revised implementation of our university project. The [original coursework archive](https://github.com/markandjoshi726/Health-monitoring-system-using-raspberry-pi) preserves earlier sensor experiments. The SPI pressure sensor and Blynk configuration here describe the revised design.
+## Try it without hardware
 
-## Run the desktop tests
+[Run the synthetic demo](demo.py) · [Inspect the processing code](processing.py) · [See the hardware setup](#wiring)
+
+The offline demo passes generated optical waveforms through the same filter and peak detector used on the Pi. It also decodes a simulated pressure frame. No GPIO access, patient data or network requests are involved.
+
+| Demo input | Expected processing result |
+|---|---|
+| Four seconds of optical data | Warming up |
+| Twelve seconds of a 1.2 Hz waveform | About 72 bpm |
+| Constant light levels | Pulse withheld |
+| Red and infrared signals in opposite phase | Channel mismatch, pulse withheld |
+| Pressure bytes `0x20 0x00` | About 300.02 mbar using the default sensor range |
+
+The demo leaves SpO₂ unset. These synthetic checks show how the software handles different inputs. They provide no clinical accuracy estimate.
+
+### Desktop setup
 
 From the repository root, use a Python virtual environment with no Pi or cloud credentials required.
 
@@ -12,11 +26,31 @@ From the repository root, use a Python virtual environment with no Pi or cloud c
 python3 -m venv .venv-test
 source .venv-test/bin/activate
 python -m pip install "numpy>=1.24,<3" "scipy>=1.10,<2" "requests>=2.31,<3"
-python -m unittest -v test_project
+python demo.py
+python -m unittest discover -v
 deactivate
 ```
 
-The seven tests exercise signal processing, pressure decoding, register access and network failures with synthetic inputs and mocks. To collect live data, follow the wiring and Raspberry Pi setup below.
+The 11 tests exercise signal processing, pressure decoding, register access and network failures with synthetic inputs and mocks. To collect live data, follow the wiring and Raspberry Pi setup below.
+
+## System architecture
+
+```mermaid
+flowchart TD
+    A["MAX30100 via I²C"] --> B["Optical sample buffer"]
+    B --> C["Signal quality and peak detection"]
+    D["Honeywell HSC via SPI"] --> E["Decode pressure and status bits"]
+    F["Sound and vibration via GPIO"] --> G["Latch events"]
+    C --> H["Snapshot and validity flags"]
+    E --> H
+    G --> H
+    H --> I["Local JSON log"]
+    H --> J["Optional Blynk HTTPS update"]
+```
+
+### Project background
+
+Markand Joshi and Pankti Hedau developed the original coursework at Nirma University. The [coursework archive](https://github.com/markandjoshi726/Health-monitoring-system-using-raspberry-pi) preserves earlier sensor experiments. The university report describes an analog pressure sensor with an external ADC. This revised implementation uses a digital SPI pressure sensor and Blynk. Its hardware configuration and desktop test results apply only to this version.
 
 ## Sensor inputs and outputs
 
@@ -42,7 +76,8 @@ also need comparison against a reference and can be wrong with motion or poor co
 - `processing.py`: waveform filtering, pulse estimation, optional calibrated SpO2.
 - `config.json`: BCM pins, sensor range and processing settings.
 - `requirements.txt`: Python dependencies.
-- `test_project.py`: desktop tests; no Raspberry Pi required.
+- [demo.py](demo.py) generates reproducible synthetic inputs.
+- [test_project.py](test_project.py) and [test_offline.py](test_offline.py) cover drivers, processing, data expiry and mocked cloud responses.
 
 ## Wiring
 
@@ -214,7 +249,7 @@ module potentiometers and active-high configuration while testing.
 ## Verification and remaining work
 
 ```bash
-python -m unittest -v test_project
+python -m unittest discover -v
 ```
 
 Automated checks cover pressure scaling/status rejection, MAX30100 register
