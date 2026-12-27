@@ -57,7 +57,7 @@ flowchart TD
 
 ### Project background
 
-Markand Joshi and Pankti Hedau developed the original coursework at Nirma University. The [coursework archive](https://github.com/markandjoshi726/Health-monitoring-system-using-raspberry-pi) preserves earlier sensor experiments. The university report describes an analog pressure sensor with an external ADC. This revised implementation uses a digital SPI pressure sensor and Blynk. Its hardware configuration and desktop test results apply only to this version.
+Markand Joshi and Pankti Hedau developed the original coursework at Nirma University. The original experiments covered optical sensing, sound and vibration detection. The university report describes an analog pressure sensor with an external ADC. This revised implementation uses a digital SPI pressure sensor and Blynk. Its hardware configuration and desktop test results apply only to this version.
 
 ## Sensor inputs and outputs
 
@@ -110,7 +110,7 @@ Honeywell's minimum 2.5 microsecond select-to-clock interval.
 
 The assumed pressure part is **HSCDANN600MGSA3**: 3.3V, SPI, 0 to 600 mbar gauge,
 transfer function A. Confirm the complete part marking and its package pinout
-before wiring. Do not apply this SPI driver to the report's analog
+before wiring. Do not apply this SPI driver to the original analog
 SSCMRRN005PGAA5. The analog sensor needs an ADC; this SPI replacement does not
 need an external ADC. The pressure sensor's internal electronics digitize it.
 
